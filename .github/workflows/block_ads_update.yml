@@ -24,12 +24,13 @@ jobs:
           chmod +x block_ads.sh
           ./block_ads.sh
 
+      
       - name: Send Telegram notification on failure
         if: failure()
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        
+          EVENT_TIME: ${{ github.event.head_commit.timestamp || github.event.repository.updated_at }}
         run: |
           MESSAGE="🚨 Помилка оновлення Cloudflare AdBlock"
           MESSAGE="${MESSAGE}
@@ -37,9 +38,11 @@ jobs:
           MESSAGE="${MESSAGE}
           Гілка: ${{ github.ref_name }}"
           MESSAGE="${MESSAGE}
-          Лог: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          Час події: ${EVENT_TIME}"
+          MESSAGE="${MESSAGE}
+          Лог: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
-          curl -sS -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+          curl -sS --fail --show-error \
+            -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TG_CHAT_ID}" \
             --data-urlencode "text=${MESSAGE}"
-
