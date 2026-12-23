@@ -44,6 +44,12 @@ curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://adguardteam.github
 
 echo "Clean domains remaining: $(wc -l < adguard_domains.txt)"
 
+# Обмеження до 80 000 доменів згідно з варіантом 3 (D = 80 000)
+head -n 80000 adguard_domains.txt > adguard_domains_80k.txt
+mv adguard_domains_80k.txt adguard_domains.txt
+
+echo "Domains after limit: $(wc -l < adguard_domains.txt)"
+
 # Ensure the file is not empty
 [[ -s adguard_domains.txt ]] || error "The domains list is empty after processing"
 
