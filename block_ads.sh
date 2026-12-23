@@ -24,7 +24,7 @@ function silent_error() {
 
 # Download and parse AdGuard DNS filter for DOMAINS safely
 echo "Downloading AdGuard list for domains..."
-curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt" | \
+curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://raw.githubusercontent.com/AdguardTeam/AdGuardSDNSFilter/master/Filters/filter.txt" | \
     tr -d '\r' | \
     grep -vE '^[[:space:]]*[!#@]' | \
     sed 's/\$.*//g' | \
@@ -179,7 +179,7 @@ done
 
 # --- OPTIONAL: EXTRACT AND CREATE IP LISTS ---
 echo "Extracting IP addresses..."
-curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt" | \
+curl -sSfL --retry "$MAX_RETRIES" --retry-all-errors "https://raw.githubusercontent.com/AdguardTeam/AdGuardSDNSFilter/master/Filters/filter.txt" | \
     tr -d '\r' | \
     grep -vE '^[[:space:]]*[!#@]' | \
     sed 's/\$.*//g' | \
