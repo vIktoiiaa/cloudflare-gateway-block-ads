@@ -26,13 +26,15 @@ jobs:
 
       - name: Send Telegram notification on failure
         if: failure()
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          message: |
-            🚨
-            Все поломалось!
-            О нет!
-            Cloudflare AdBlock не работает!
-            Скрипт не смог обновить списки!
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MESSAGE="🚨 Помилка оновлення Cloudflare AdBlock%0A"
+          MESSAGE+="Репозиторій: ${{ github.repository }}%0A"
+          MESSAGE+="Гілка: ${{ github.ref_name }}%0A"
+          MESSAGE+="Лог: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          curl -sS -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}"
